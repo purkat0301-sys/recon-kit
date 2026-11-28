@@ -1,7 +1,10 @@
 """Readers for PDFs that have a text layer (no OCR).
 
-Bank statements: one transaction per text line, `date  description  amount [balance]`
-with a *signed* amount (minus, parentheses, or trailing CR/DR).
+Bank statements, two readers in this order:
+1. a column-aware table reader from invoice-pdf-extractor (English / Russian / Kazakh headers, separate
+   debit and credit columns, a balance column that is checked row by row);
+2. when the PDF has no recognisable table header, one transaction per text line,
+   `date  description  amount [balance]`, with a *signed* amount (minus, parentheses, or trailing CR/DR).
 Invoices: invoice number, total, currency, date and bill-to are found by label.
 Anything that cannot be read is reported as a warning, never guessed.
 """
@@ -13,6 +16,9 @@ from decimal import Decimal
 from pathlib import Path
 
 from pypdf import PdfReader
+from invoice_pdf_extractor.pdf_text import read_pdf_text
+from invoice_pdf_extractor.statement import parse_statement
+from invoice_pdf_extractor import statement_table
 
 from .models import Invoice, ReadResult, Txn
 from .parsing import DATE_IN_TEXT, detect_currency, detect_dayfirst, parse_amount, parse_date
@@ -50,8 +56,41 @@ def _signed(raw: str, decimal: str | None) -> Decimal | None:
     return value
 
 
+def _read_bank_table(path: Path, default_currency: str) -> ReadResult | None:
+    """Table reader. Returns None when the PDF has no recognisable table so the line reader can try."""
+    try:
+        text = read_pdf_text(path.read_bytes())["text"]
+    except Exception:  # unreadable here: let the line reader report the error
+        return None
+    if not statement_table.read_rows(text):
+        return None
+    doc = parse_statement(text)
+    result = ReadResult()
+    ccy = (doc.get("currency") or default_currency or "").upper()
+    for i, tx in enumerate(doc["transactions"]):
+        d = parse_date(tx["date"], True)
+        if d is None or tx.get("amount") is None:
+            continue
+        result.items.append(Txn(
+            id=f"{path.stem}:{i + 1}", date=d, amount=Decimal(str(round(tx["amount"], 2))),
+            currency=ccy, description=(tx.get("description") or "").strip(), source=path.name,
+        ))
+    if not result.items:
+        return None
+    if doc["status"] == "NEEDS_REVIEW":
+        shown = "; ".join(doc["validation_issues"][:3])
+        result.warnings.append(
+            f"{path.name}: the printed balances do not chain ({shown}). Direction and amounts were read from the "
+            "debit/credit columns; check the flagged rows against the PDF"
+        )
+    return result
+
+
 def read_bank_pdf(path: str | Path, default_currency: str = "", decimal: str | None = None) -> ReadResult:
     path = Path(path)
+    table = _read_bank_table(path, default_currency)
+    if table is not None:
+        return table
     result = ReadResult()
     lines, err = pdf_lines(path)
     if err:

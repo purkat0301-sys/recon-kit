@@ -1,0 +1,92 @@
+{
+ "doc_type": "bank_statement",
+ "account_holder": "John Example",
+ "account_number": "KZ352010511296721010",
+ "currency": "KZT",
+ "period_start": "2026-07-01",
+ "period_end": "2026-07-12",
+ "opening_balance": 612561.86,
+ "closing_balance": 1651420.76,
+ "injected_error_row": 5,
+ "transactions": [
+  {
+   "date": "2026-07-01",
+   "description": "Card payment TAXI",
+   "amount": 212597.56,
+   "balance": 825159.42
+  },
+  {
+   "date": "2026-07-01",
+   "description": "Transfer to savings",
+   "amount": -17205.35,
+   "balance": 807954.07
+  },
+  {
+   "date": "2026-07-01",
+   "description": "Bank fee monthly",
+   "amount": 252387.84,
+   "balance": 1060341.91
+  },
+  {
+   "date": "2026-07-03",
+   "description": "Utility bill payment",
+   "amount": 14794.93,
+   "balance": 1075136.84
+  },
+  {
+   "date": "2026-07-03",
+   "description": "Bank fee monthly",
+   "amount": 166605.97,
+   "balance": 1241751.81
+  },
+  {
+   "date": "2026-07-05",
+   "description": "Utility bill payment",
+   "amount": -11968.62,
+   "balance": 1229774.19
+  },
+  {
+   "date": "2026-07-05",
+   "description": "ATM withdrawal",
+   "amount": -106709.78,
+   "balance": 1123064.41
+  },
+  {
+   "date": "2026-07-06",
+   "description": "Card payment TAXI",
+   "amount": 103671.98,
+   "balance": 1226736.39
+  },
+  {
+   "date": "2026-07-08",
+   "description": "Card payment SUPERMARKET SMALL",
+   "amount": 53815.47,
+   "balance": 1280551.86
+  },
+  {
+   "date": "2026-07-09",
+   "description": "Card payment TAXI",
+   "amount": -35911.64,
+   "balance": 1244640.22
+  },
+  {
+   "date": "2026-07-09",
+   "description": "Salary payment",
+   "amount": 64799.67,
+   "balance": 1309439.89
+  },
+  {
+   "date": "2026-07-10",
+   "description": "Refund from vendor",
+   "amount": 39648.09,
+   "balance": 1349087.98
+  },
+  {
+   "date": "2026-07-12",
+   "description": "Transfer from client Orbit Ltd",
+   "amount": 302332.78,
+   "balance": 1651420.76
+  }
+ ],
+ "pages": 1
+}

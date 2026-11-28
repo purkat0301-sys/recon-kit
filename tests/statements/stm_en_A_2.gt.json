@@ -1,0 +1,116 @@
+{
+ "doc_type": "bank_statement",
+ "account_holder": "John Example",
+ "account_number": "KZ632639003576785146",
+ "currency": "KZT",
+ "period_start": "2026-09-01",
+ "period_end": "2026-09-17",
+ "opening_balance": 276607.26,
+ "closing_balance": 1284887.68,
+ "injected_error_row": null,
+ "transactions": [
+  {
+   "date": "2026-09-02",
+   "description": "Salary payment Ref VPBMBV",
+   "amount": 346251.49,
+   "balance": 622858.75
+  },
+  {
+   "date": "2026-09-03",
+   "description": "Card payment SUPERMARKET SMALL",
+   "amount": -37125.36,
+   "balance": 585733.39
+  },
+  {
+   "date": "2026-09-05",
+   "description": "Card payment TAXI",
+   "amount": 311350.44,
+   "balance": 897083.83
+  },
+  {
+   "date": "2026-09-07",
+   "description": "Transfer from client Orbit Ltd",
+   "amount": -73106.71,
+   "balance": 823977.12
+  },
+  {
+   "date": "2026-09-08",
+   "description": "Transfer from client Orbit Ltd Ref YAGFMD",
+   "amount": 107066.09,
+   "balance": 931043.21
+  },
+  {
+   "date": "2026-09-10",
+   "description": "Bank fee monthly",
+   "amount": 253155.94,
+   "balance": 1184199.15
+  },
+  {
+   "date": "2026-09-10",
+   "description": "Salary payment Ref NLEFWX",
+   "amount": -39236.3,
+   "balance": 1144962.85
+  },
+  {
+   "date": "2026-09-10",
+   "description": "Online purchase MARKETPLACE Ref NTZCJD",
+   "amount": -28592.29,
+   "balance": 1116370.56
+  },
+  {
+   "date": "2026-09-10",
+   "description": "Card payment SUPERMARKET SMALL",
+   "amount": -137406.95,
+   "balance": 978963.61
+  },
+  {
+   "date": "2026-09-12",
+   "description": "Transfer to savings",
+   "amount": -58192.78,
+   "balance": 920770.83
+  },
+  {
+   "date": "2026-09-13",
+   "description": "Bank fee monthly",
+   "amount": 118268.47,
+   "balance": 1039039.3
+  },
+  {
+   "date": "2026-09-14",
+   "description": "ATM withdrawal Ref XPWHSY",
+   "amount": 227657.82,
+   "balance": 1266697.12
+  },
+  {
+   "date": "2026-09-14",
+   "description": "Transfer from client Orbit Ltd",
+   "amount": -45147.03,
+   "balance": 1221550.09
+  },
+  {
+   "date": "2026-09-15",
+   "description": "Refund from vendor Ref MDZUVL",
+   "amount": 279894.26,
+   "balance": 1501444.35
+  },
+  {
+   "date": "2026-09-15",
+   "description": "Refund from vendor",
+   "amount": -126539.34,
+   "balance": 1374905.01
+  },
+  {
+   "date": "2026-09-15",
+   "description": "Refund from vendor",
+   "amount": -13745.69,
+   "balance": 1361159.32
+  },
+  {
+   "date": "2026-09-17",
+   "description": "Transfer to savings",
+   "amount": -76271.64,
+   "balance": 1284887.68
+  }
+ ],
+ "pages": 1
+}

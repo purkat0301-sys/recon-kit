@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Asia/Shanghai.
 
+## [Unreleased]
+
+### Changed
+- PDF bank statements: a column-aware table reader from invoice-pdf-extractor v0.3.0 runs first (debit / credit or amount + balance columns, Russian / Kazakh / English headers, balance chain check as a warning). Statements without a table header fall back to the previous one-line reader. On 20 synthetic statements: 433 / 433 rows right (date and signed amount), previously 253 / 433. The 54 existing tests pass unchanged; 8 new tests cover the table reader.
+- New dependency: invoice-pdf-extractor, pinned to the v0.3.0 tag.
+
 ## [0.1.0] - unreleased
 
 ### Added
