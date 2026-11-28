@@ -1,40 +1,75 @@
+> **Need to know which invoices are paid, partly paid or still open, without matching bank lines by hand? Start here.**
+> recon-kit matches bank transactions to invoices on your own machine and explains every match.
+
+<div align="center">
+
 # recon-kit
 
-Match bank transactions to invoices on your own machine and get an Excel workbook with a **partial-payment ledger**.
+**Bank-to-invoice reconciliation with a partial-payment ledger, from CSV or PDF, into one Excel workbook.**
 
-- Input: bank statements as **CSV or text-layer PDF**, invoices as a **CSV list and/or invoice PDFs**.
-- Matching: invoice number in the payment text, exact amount, customer name, or a unique group of payments that adds up. Every match says *why* it was made and how sure it is.
-- Partial payments: one invoice can be paid in several transactions, one transaction can pay several invoices; the ledger shows what is still outstanding after each payment.
-- Currency: every transaction and invoice carries a currency. A payment is never matched across currencies; an equal amount in another currency is flagged for review instead. No conversion is done.
-- Output: `recon.xlsx` (Summary, Invoices, Ledger, Unmatched, Review) and optional CSVs. Nothing leaves your computer; there are no network calls.
+[![CI](https://github.com/purkat0301-sys/recon-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/purkat0301-sys/recon-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](pyproject.toml)
 
-The idea of a small local bank-vs-invoice matcher was inspired by [GillMacedo/tiedout](https://github.com/GillMacedo/tiedout) (MIT), whose own README lists CSV-only input, no tracking of partial payments across runs and no currency handling as limits. recon-kit is a clean-room, from-scratch implementation: no code was copied from it.
+<img src="docs/ledger.png" alt="Ledger sheet of recon.xlsx" width="900">
 
-## Install
+<sub>The <b>Ledger</b> sheet of <code>recon.xlsx</code>, produced from the fictional files in <a href="examples">examples/</a>.</sub>
+
+</div>
+
+---
+
+## Why
+
+Customers pay late, pay in parts, pay two invoices at once, or forget the invoice number. Matching that by eye in a spreadsheet takes hours and mistakes are silent.
+recon-kit does the matching, keeps a running **outstanding balance per invoice**, and puts everything it is not sure about on a **Review** sheet.
+
+## Features
+
+- 📥 **Inputs**: bank statements as **CSV or text-layer PDF**; invoices as a **CSV list and/or invoice PDFs**
+- 🧠 **Four matching rules**: invoice number in the payment text, exact amount, customer name, unique split-sum; each match says *why* and *how sure*
+- 🧮 **Partial payments**: one invoice paid in several transactions, one transaction paying several invoices, outstanding after each payment
+- 💱 **Currency-aware**: never matches across currencies; same amount in another currency goes to Review
+- 🔎 **Review sheet**: uncertain matches, overpayments, possible duplicate transactions, currency mismatches, skipped lines
+- 🧾 **Smart CSV reading**: English and Russian headers, `, ; tab |` delimiters, UTF-8 / cp1251, bank preamble lines skipped, debit/credit or signed amounts
+- 📊 **Output**: `recon.xlsx` (Summary, Invoices, Ledger, Unmatched, Review) plus optional CSVs
+- 🔒 **Local only**: no network calls
+
+## Quick start
 
 ```bash
-git clone https://github.com/purkat0301-sys/recon-kit   # repository is being published; see the Status section
-cd recon-kit
-python -m pip install .
+pip install git+https://github.com/purkat0301-sys/recon-kit
+recon-kit --bank statement.csv --invoices invoices.csv --out recon.xlsx
 ```
 
-Python 3.10+. Dependencies: `pypdf`, `openpyxl`.
+Real run on the bundled examples:
 
-## Use
+<img src="docs/demo.png" alt="recon-kit terminal output" width="900">
 
-```bash
-recon-kit --bank examples/bank_october.csv examples/bank_november.pdf \
-          --invoices examples/invoices.csv examples/invoice_INV-1006.pdf \
-          --out recon.xlsx --csv-dir out/ --as-of 2026-11-29
+<img src="docs/invoices.png" alt="Invoices sheet with paid and partial status" width="700">
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[bank CSV / PDF] --> C[normalize: dates, amounts,<br/>currency, party text]
+    B[invoice CSV / PDF] --> C
+    C --> D[1 reference]
+    D --> E[2 amount]
+    E --> F[3 party name]
+    F --> G[4 split-sum]
+    G --> H[allocation ledger]
+    H --> I[recon.xlsx: Summary, Invoices,<br/>Ledger, Unmatched, Review]
 ```
 
-Output of that exact command on the bundled (fictional) examples:
+### Matching rules, in order
 
-```
-6 invoices, 11 transactions -> recon.xlsx
-  paid: 5, partial: 1, unpaid: 0, overpaid: 0
-  unmatched transactions: 3, items to review: 3 (see the Review sheet)
-```
+1. **reference**: the invoice number is in the payment text (`INV-1003`, `INV 1003`, `inv1003` all match; `INV-1` does not match inside `INV-12`). Confidence high. An explicit reference takes the whole payment, so an overpayment shows up as `overpaid`.
+2. **amount**: payment equals one invoice's open amount. High if the customer name agrees, medium if it is the only candidate, low if several invoices have the same amount (closest date is taken, and it is listed under Review).
+3. **party**: the customer name is in the payment text; allocated as partial payments, oldest first. Medium.
+4. **split-sum**: two or three leftover payments add up to one open invoice and only one such combination exists. Low.
+
+Anything uncertain lands on the **Review** sheet: matches to confirm, overpayments, possible duplicate transactions (same date, amount and text), currency mismatches, lines skipped by the readers.
 
 | Option | Meaning |
 |---|---|
@@ -47,16 +82,28 @@ Output of that exact command on the bundled (fictional) examples:
 
 CSV columns are detected by common English and Russian header names, delimiter (`, ; tab |`) and encoding (UTF-8, cp1251) are detected, and banks' preamble lines before the header are skipped. Debit/credit columns or one signed amount column both work.
 
-## How matching works
+## Compared with tiedout
 
-1. **reference**: the invoice number is in the payment text (`INV-1003`, `INV 1003`, `inv1003` all match; `INV-1` does not match inside `INV-12`). Confidence high. An explicit reference takes the whole payment, so an overpayment shows up as `overpaid`.
-2. **amount**: payment equals one invoice's open amount. High if the customer name agrees, medium if it is the only candidate, low if several invoices have the same amount (closest date is taken, and it is listed under Review).
-3. **party**: the customer name is in the payment text; allocated as partial payments, oldest first. Medium.
-4. **split-sum**: two or three leftover payments add up to one open invoice and only one such combination exists. Low.
+Inspired by [GillMacedo/tiedout](https://github.com/GillMacedo/tiedout) (MIT), a small local matcher whose README lists CSV-only input, no partial-payment tracking and no currency handling as its limits. recon-kit is written from scratch.
 
-Anything uncertain lands on the **Review** sheet: matches to confirm, overpayments, possible duplicate transactions (same date, amount and text), currency mismatches, lines skipped by the readers.
+| | recon-kit | tiedout |
+|---|---|---|
+| Bank input | CSV + text-layer PDF | CSV |
+| Invoice input | CSV + invoice PDFs | CSV |
+| Partial payments ledger | ✅ | listed as a limit |
+| Currency handling | ✅ per-currency, mismatch review | listed as a limit |
+| Match explanations + confidence | ✅ | see project |
+| Excel workbook output | ✅ 5 sheets | see project |
 
-## Limitations (please read)
+## FAQ
+
+**Is this accounting software?** No. It is a matching assistant. Review medium and low confidence rows before you post anything to your books.
+
+**Does it remember matches between runs?** Not yet. Give it all open invoices and the payments you want considered.
+
+**My bank's CSV is not recognized.** Use `--map-bank 'date=...,amount=...'`, or clean it first with [csv-rescue](https://github.com/purkat0301-sys/csv-rescue).
+
+## Limitations
 
 - **PDF means a text layer.** Scanned statements have no text and are reported as unreadable; there is no OCR in this project. Statement PDFs are read one transaction per line as `date  description  amount [balance]`, with the amount signed (minus, parentheses, or CR/DR). Statements with separate debit and credit *columns* are not understood in PDF form (the reader warns when lines look like debits but are unsigned); use a CSV export for those. Multi-line descriptions are not joined.
 - Only tested on small, **fictional** examples and the unit tests in `tests/`. It has not been tried on real bank exports from specific banks; expect to need `--map-bank` or a CSV clean-up for some.
@@ -65,25 +112,20 @@ Anything uncertain lands on the **Review** sheet: matches to confirm, overpaymen
 - Matching is heuristic. Review medium and low rows before posting anything to your books. This is not accounting, tax or audit software.
 - Numbers use `Decimal`; amounts are rounded to 0.01. Currencies with no decimals or three decimals are not treated specially.
 
-## Develop
+## Roadmap
 
-```bash
-python -m pip install -e '.[dev]'
-python -m pytest
-python scripts/make_examples.py    # regenerate examples/
-```
+See [ROADMAP.md](ROADMAP.md). History: [CHANGELOG.md](CHANGELOG.md).
 
-CI (GitHub Actions) runs the tests on Python 3.10, 3.11 and 3.12 for every push and pull request.
+## Related tools
 
-## Status
+- [invoice-pdf-extractor](https://github.com/purkat0301-sys/invoice-pdf-extractor): turn invoice and statement PDFs into rows first.
+- [csv-rescue](https://github.com/purkat0301-sys/csv-rescue): fix broken encodings, decimal commas and title rows in bank exports.
+- Prefer a spreadsheet? *Invoice & Payment Reconciliation Workbook* (Excel / Google Sheets) on [Gumroad](https://purkat.gumroad.com/l/bxrtlz).
 
-Version 0.1.0. Weekly plan: [ROADMAP.md](ROADMAP.md). History: [CHANGELOG.md](CHANGELOG.md).
+## Contributing
 
-## Related
-
-- [invoice-pdf-extractor](https://github.com/purkat0301-sys/invoice-pdf-extractor): turns invoice and bank-statement PDFs into CSV/Excel/JSON (same author; being published at the same time).
-- Spreadsheet version for people who prefer Excel formulas: *Invoice & Payment Reconciliation Workbook*, $6.99 on Gumroad: https://purkat.gumroad.com/l/bxrtlz
+Issues and pull requests are welcome. `pip install -e '.[dev]' && pytest`; `python scripts/make_examples.py` regenerates `examples/`.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+[MIT](LICENSE)
