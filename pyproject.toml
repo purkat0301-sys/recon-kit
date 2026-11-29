@@ -19,11 +19,11 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Office/Business :: Financial :: Accounting",
 ]
-# invoice-pdf-extractor is pinned to the commit of tag v0.3.0
+# invoice-pdf-extractor is pinned to current main (004e651: v0.6.0 plus later docs and CI pins)
 dependencies = [
   "pypdf>=5.0",
   "openpyxl>=3.1",
-  "invoice-pdf-extractor @ git+https://github.com/purkat0301-sys/invoice-pdf-extractor@ac9b0d5fcc1fe73c25459c85bcaf37a96f0bd7d4",
+  "invoice-pdf-extractor @ git+https://github.com/purkat0301-sys/invoice-pdf-extractor@004e6511ed04705348046aa86af64ff323b741f4",
 ]
 
 [project.optional-dependencies]
