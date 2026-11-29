@@ -120,7 +120,7 @@ See [ROADMAP.md](ROADMAP.md). History: [CHANGELOG.md](CHANGELOG.md).
 
 - [invoice-pdf-extractor](https://github.com/purkat0301-sys/invoice-pdf-extractor): turn invoice and statement PDFs into rows first.
 - [csv-rescue](https://github.com/purkat0301-sys/csv-rescue): fix broken encodings, decimal commas and title rows in bank exports.
-- Prefer a spreadsheet? *Invoice & Payment Reconciliation Workbook* (Excel / Google Sheets) on [Gumroad](https://purkat.gumroad.com/l/bxrtlz).
+- Prefer a spreadsheet? The paid *Invoice & Payment Reconciliation Workbook* on [Gumroad](https://purkat.gumroad.com/l/bxrtlz). Built and tested in LibreOffice; not yet opened in real Excel or Google Sheets. It uses `MAXIFS` (Excel 2019/365). This tool is free and complete without it.
 
 ## Contributing
 
