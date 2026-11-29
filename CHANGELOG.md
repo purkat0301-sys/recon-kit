@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Asia/Shanghai
 - PDF bank statements: a column-aware table reader from invoice-pdf-extractor v0.3.0 runs first (debit / credit or amount + balance columns, Russian / Kazakh / English headers, balance chain check as a warning). Statements without a table header fall back to the previous one-line reader. On 20 synthetic statements: 433 / 433 rows right (date and signed amount), previously 253 / 433. The 54 existing tests pass unchanged; 8 new tests cover the table reader.
 - New dependency: invoice-pdf-extractor, pinned to the commit of the v0.3.0 tag (ac9b0d5).
 - CI and dependencies: GitHub Actions are pinned to commit SHAs, git installs in CI and git dependencies are pinned to commit SHAs, and third-party Python packages are installed with `constraints-ci.txt` (exact versions, regenerated with `uv pip compile`). No code change.
+- invoice-pdf-extractor dependency bumped from the v0.3.0 tag (ac9b0d5) to current main (004e651, which includes v0.6.0). The statement table reader API used here is unchanged; all tests re-run.
 
 ## [0.1.0] - unreleased
 
