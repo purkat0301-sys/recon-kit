@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "recon-kit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local CLI that matches bank transactions (CSV or text-layer PDF) to invoices, tracks partial payments in a ledger and writes an Excel workbook."
 readme = "README.md"
 license = { file = "LICENSE" }

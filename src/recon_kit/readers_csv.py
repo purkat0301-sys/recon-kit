@@ -12,13 +12,13 @@ from .models import Invoice, ReadResult, Txn
 from .parsing import detect_currency, detect_dayfirst, normalize_currency, parse_amount, parse_date
 
 BANK_ALIASES = {
-    "date": ["date", "booking date", "transaction date", "posting date", "posted date", "value date", "completed date", "дата", "дата операции"],
-    "description": ["description", "details", "narrative", "memo", "payee", "counterparty", "purpose", "transaction description", "payment details", "назначение платежа", "описание", "комментарий"],
-    "reference": ["reference", "payment reference", "ref", "remittance information", "remittance", "номер документа"],
-    "amount": ["amount", "sum", "value", "transaction amount", "сумма"],
-    "debit": ["debit", "withdrawal", "withdrawals", "paid out", "money out", "outgoing", "дебет", "расход"],
-    "credit": ["credit", "deposit", "deposits", "paid in", "money in", "incoming", "кредит", "приход"],
-    "currency": ["currency", "ccy", "cur", "валюта"],
+    "date": ["date", "booking date", "transaction date", "posting date", "posted date", "value date", "completed date", "дата", "дата операции", "buchungstag", "buchungsdatum", "valuta", "datum", "tarih", "işlem tarihi", "日期", "交易日期", "记账日期"],
+    "description": ["description", "details", "narrative", "memo", "payee", "counterparty", "purpose", "transaction description", "payment details", "назначение платежа", "описание", "комментарий", "verwendungszweck", "buchungstext", "beschreibung", "açıklama", "açiklama", "aciklama", "摘要", "交易摘要", "备注", "附言"],
+    "reference": ["reference", "payment reference", "ref", "remittance information", "remittance", "номер документа", "referenz", "referans", "dekont no", "参考号", "流水号"],
+    "amount": ["amount", "sum", "value", "transaction amount", "сумма", "betrag", "umsatz", "tutar", "işlem tutarı", "金额", "交易金额"],
+    "debit": ["debit", "withdrawal", "withdrawals", "paid out", "money out", "outgoing", "дебет", "расход", "soll", "lastschrift", "borç", "borc", "支出", "借方金额", "借方"],
+    "credit": ["credit", "deposit", "deposits", "paid in", "money in", "incoming", "кредит", "приход", "haben", "gutschrift", "alacak", "收入", "贷方金额", "贷方"],
+    "currency": ["currency", "ccy", "cur", "валюта", "währung", "waehrung", "para birimi", "döviz", "币种", "货币"],
     "id": ["transaction id", "txn id", "id", "transaction number", "number"],
 }
 INVOICE_ALIASES = {
@@ -42,7 +42,8 @@ def _read_text(path: Path) -> str:
 
 
 def _norm(h: str) -> str:
-    return re.sub(r"\s+", " ", (h or "").strip().lower())
+    # str.lower() turns Turkish dotted capital I into "i" + U+0307; drop the combining dot
+    return re.sub(r"\s+", " ", (h or "").strip().lower().replace("\u0307", ""))
 
 
 def _rows(text: str) -> list[list[str]]:

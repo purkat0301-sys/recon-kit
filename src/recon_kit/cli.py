@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import __version__
 from .matcher import reconcile
+from .overlap import drop_overlaps
 from .readers_csv import parse_overrides, read_bank_csv, read_invoices_csv
 from .readers_pdf import read_bank_pdf, read_invoice_pdf
 from .report import write_csvs, write_xlsx
@@ -30,6 +31,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--as-of", help="date for overdue days, YYYY-MM-DD (default today)")
     p.add_argument("--map-bank", help="bank CSV column overrides, e.g. 'date=Booking Date,amount=Amt'")
     p.add_argument("--map-invoice", help="invoice CSV column overrides, e.g. 'number=Doc No,amount=Gross'")
+    p.add_argument("--keep-overlaps", action="store_true",
+                   help="keep rows that repeat across bank files (default: drop copies from overlapping exports)")
     p.add_argument("--version", action="version", version=f"recon-kit {__version__}")
     return p
 
@@ -57,6 +60,12 @@ def main(argv: list[str] | None = None) -> int:
              else read_invoices_csv(path, inv_map, ccy, args.decimal))
         invoices += r.items
         warnings += r.warnings
+    if not args.keep_overlaps:
+        before = len(txns)
+        txns, notes = drop_overlaps(txns)
+        warnings += notes
+        if before != len(txns):
+            print(f"dropped {before - len(txns)} transaction(s) repeated in overlapping bank files (see Review; --keep-overlaps to keep)")
     # one invoice number from two files (e.g. CSV and its PDF): keep the first
     seen, unique = set(), []
     for inv in invoices:

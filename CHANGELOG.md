@@ -4,6 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Dates are Asia/Shanghai
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+### Added
+- Overlapping bank exports: when the same row (same date, signed amount, currency and description text) appears in a later bank file, the copy is dropped before matching, so a payment is no longer counted twice when, for example, an October file and an October-November file are both given. Identical rows inside one file are still kept (they can be two real payments). Each dropped copy is listed on the Review sheet. `--keep-overlaps` turns this off.
+- Transaction ids that repeat across files (from a bank "id" column) are renamed to `<file>:<id>` instead of colliding in the ledger.
+- CSV header names in German (e.g. Buchungstag, Verwendungszweck, Soll / Haben, Betrag, Währung), Turkish (e.g. İşlem Tarihi, Açıklama, Tutar, Borç / Alacak, Para Birimi) and Chinese (e.g. 交易日期, 摘要, 支出 / 收入, 金额, 币种). Turkish dotted capital I in headers is matched correctly.
+- 8 new tests (70 in total).
+
 ### Changed
 - PDF bank statements: a column-aware table reader from invoice-pdf-extractor v0.3.0 runs first (debit / credit or amount + balance columns, Russian / Kazakh / English headers, balance chain check as a warning). Statements without a table header fall back to the previous one-line reader. On 20 synthetic statements: 433 / 433 rows right (date and signed amount), previously 253 / 433. The 54 existing tests pass unchanged; 8 new tests cover the table reader.
 - New dependency: invoice-pdf-extractor, pinned to the commit of the v0.3.0 tag (ac9b0d5).
