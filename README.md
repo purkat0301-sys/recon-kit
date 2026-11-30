@@ -30,8 +30,9 @@ recon-kit does the matching, keeps a running **outstanding balance per invoice**
 - 🧠 **Four matching rules**: invoice number in the payment text, exact amount, customer name, unique split-sum; each match says *why* and *how sure*
 - 🧮 **Partial payments**: one invoice paid in several transactions, one transaction paying several invoices, outstanding after each payment
 - 💱 **Currency-aware**: never matches across currencies; same amount in another currency goes to Review
+- ♻️ **Overlapping exports**: a row repeated in a later bank file (e.g. October and October-November exports) is counted once
 - 🔎 **Review sheet**: uncertain matches, overpayments, possible duplicate transactions, currency mismatches, skipped lines
-- 🧾 **Smart CSV reading**: English and Russian headers, `, ; tab |` delimiters, UTF-8 / cp1251, bank preamble lines skipped, debit/credit or signed amounts
+- 🧾 **Smart CSV reading**: English, Russian, German, Turkish and Chinese headers, `, ; tab |` delimiters, UTF-8 / cp1251, bank preamble lines skipped, debit/credit or signed amounts
 - 📊 **Output**: `recon.xlsx` (Summary, Invoices, Ledger, Unmatched, Review) plus optional CSVs
 - 🔒 **Local only**: no network calls
 
@@ -79,8 +80,9 @@ Anything uncertain lands on the **Review** sheet: matches to confirm, overpaymen
 | `--tolerance 0.01`, `--window-days 120` | amount tolerance; how long after an invoice a payment may arrive |
 | `--map-bank 'date=Booked,amount=Amt'`, `--map-invoice 'number=Doc No,amount=Gross'` | column names for exports with unusual headers |
 | `--as-of YYYY-MM-DD` | date for "days overdue" (default today) |
+| `--keep-overlaps` | keep rows that repeat across bank files (by default a later file's copy is dropped and listed on Review) |
 
-CSV columns are detected by common English and Russian header names, delimiter (`, ; tab |`) and encoding (UTF-8, cp1251) are detected, and banks' preamble lines before the header are skipped. Debit/credit columns or one signed amount column both work.
+CSV columns are detected by common English, Russian, German, Turkish and Chinese header names (Chinese files must be UTF-8; GBK is not detected yet), delimiter (`, ; tab |`) and encoding (UTF-8, cp1251) are detected, and banks' preamble lines before the header are skipped. Debit/credit columns or one signed amount column both work.
 
 ## Compared with tiedout
 
